@@ -136,6 +136,8 @@ delete from login_failures where student_id = '2412345';
 
 To export the results, run the first query and use **Export → CSV** in the results panel.
 
+When the draw is over, `supabase/assign_remaining.sql` gives every student without a panel a random free one, always in the group with the fewest members at that moment. Its comments explain how to undo it.
+
 ## Good to know
 
 - Free Supabase projects are paused after about a week without activity. Open the dashboard a day before the session and restore the project if needed. Otherwise students only see "Keine Verbindung zur Datenbank".
