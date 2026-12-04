@@ -2,10 +2,10 @@
 
 Two pages, same sphere:
 
-- **kollektive-kugel.de** (`index.html`, `viewer.js`): the public view for the assembly and the final presentation. No login. The sphere in the filling view, everyone's designs ("Panels laden"), labels, edge lengths, and the switch "Kugel / Abwicklung", which unfolds the sphere into its flat net. A greyed "Edit" button leads to the editable version.
-- **kollektive-kugel.de/edit** (`edit/`): the editable version, unchanged. Students log in with their ID and the course password, the 3-frequency geodesic sphere spins and stops on a random free panel, which is saved in the database. Each of the 180 panels goes to exactly one student, who then uploads a PNG design for its filling.
+- **kollektive-kugel.de** (`index.html`, `viewer.js`): the public view for the assembly and the final presentation. No login. The sphere in the filling view, everyone's designs ("Panels laden"), labels, edge lengths, and the switch "Kugel / Abwicklung", which unfolds the sphere into its flat net. "Bearbeiten" leads to the editable version.
+- **kollektive-kugel.de/edit** (`edit/`): the editable version, unchanged apart from a link back ("zur Ausstellungsseite"). Students log in with their ID and the course password, the 3-frequency geodesic sphere spins and stops on a random free panel, which is saved in the database. Each of the 180 panels goes to exactly one student, who then uploads a PNG design for its filling.
 
-Course: Digitales Gestalten I 2026, Fachgebiet Digitales Gestalten, TU Darmstadt.
+Course: Digitales Gestalten I 2026/27, Fachgebiet Digitales Gestalten, TU Darmstadt.
 
 - Frontend: static site (three.js from a CDN), hosted on GitHub Pages
 - Backend: Supabase (free tier): tables for IDs, panels, sessions and designs, reached only through database functions

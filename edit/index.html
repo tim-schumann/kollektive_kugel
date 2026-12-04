@@ -223,7 +223,7 @@
       font-size: 0.875rem;
       color: var(--muted);
     }
-    button.link {
+    button.link, a.link {
       padding: 0;
       font-weight: 600;
       color: var(--violet);
@@ -232,7 +232,7 @@
       text-decoration: underline;
       text-underline-offset: 0.15em;
     }
-    button.link:hover:not(:disabled) { color: #4f24bd; background: none; }
+    button.link:hover:not(:disabled), a.link:hover { color: #4f24bd; background: none; }
 
     input {
       min-width: 0;
@@ -427,6 +427,7 @@
     <p id="remaining"></p>
     <p id="account" class="account" hidden>
       <span id="who"></span> · <button id="logout" class="link" type="button">Abmelden</button>
+      · <a class="link" href="../">zur Ausstellungsseite</a>
     </p>
     <footer id="footer"></footer>
   </section>

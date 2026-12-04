@@ -14,5 +14,5 @@ export const PAGE_TITLE = 'Kollektive Kugel';
 // Public page (kollektive-kugel.de)
 export const VIEW_SUBTITLE = 'Ein Projekt des Kurses „Digitales Gestalten I“ 2026/27';
 // Edit page (kollektive-kugel.de/edit)
-export const PAGE_SUBTITLE ='Alle Studierenden erhalten ein eigenes Paneel auf der Kugel. Würfle deins aus und lade dein Design hoch.';
-export const PAGE_FOOTER = 'Digitales Gestalten I 2026 - Fachgebiet Digitales Gestalten - Technische Universität Darmstadt';
+export const PAGE_SUBTITLE = 'Alle Studierenden erhalten ein eigenes Paneel auf der Kugel. Würfle deins aus und lade dein Design hoch.';
+export const PAGE_FOOTER = 'Digitales Gestalten I 2026/27 - Fachgebiet Digitales Gestalten - Technische Universität Darmstadt';

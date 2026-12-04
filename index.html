@@ -145,19 +145,11 @@
       text-align: center;
     }
 
-    /* Greyed: the way into the editable version, not the main action here */
-    a.edit {
-      padding: 0.45rem 1.6rem;
-      font-size: 0.9375rem;
-      font-weight: 700;
-      color: var(--muted);
-      background: #e2e0ec;
-      border: 1.5px solid var(--line);
-      border-radius: 6px;
-      text-decoration: none;
-    }
-    a.edit:hover { color: var(--ink); border-color: var(--muted); }
-    a.edit:focus-visible, .toggle:focus-visible {
+    .bottom .toggles { padding: 0; }
+    /* "Bearbeiten": looks like the switches, but is a link, so no switch dot */
+    a.toggle { text-decoration: none; }
+    a.toggle::before { content: none; }
+    .toggle:focus-visible {
       outline: 3px solid #2c17e6;
       outline-offset: 3px;
     }
@@ -183,8 +175,6 @@
   </header>
 
   <div class="toggles" role="group" aria-label="Anzeige">
-    <button id="toggle-labels" class="toggle" type="button" aria-pressed="false">Beschriftung</button>
-    <button id="toggle-edges" class="toggle" type="button" aria-pressed="false">Kantenlängen (mm)</button>
     <button id="toggle-panels" class="toggle" type="button" aria-pressed="false">Panels laden</button>
     <div class="segmented" role="group" aria-label="Ansicht">
       <button id="show-sphere" class="toggle" type="button" aria-pressed="true">Kugel</button>
@@ -197,7 +187,11 @@
   </div>
 
   <div class="bottom">
-    <a class="edit" href="edit/">Edit</a>
+    <div class="toggles" role="group" aria-label="Beschriftung">
+      <button id="toggle-labels" class="toggle" type="button" aria-pressed="false">Beschriftung</button>
+      <button id="toggle-edges" class="toggle" type="button" aria-pressed="false">Kantenlängen (mm)</button>
+      <a class="toggle" href="edit/">Bearbeiten</a>
+    </div>
     <footer id="footer"></footer>
   </div>
 
