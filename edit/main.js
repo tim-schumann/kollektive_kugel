@@ -142,9 +142,28 @@ const frameLines = (() => {
   );
 })();
 
+// The frames in the filling view: white bands between each panel edge and its
+// filling, so the sphere reads closed (also at its outline) and the frames show.
+const frameBands = (() => {
+  const points = [], normals = [];
+  tiles.forEach((t, i) => {
+    const F = t.vertices, f = shapes.filling[i];
+    for (let k = 0; k < 3; k++) {
+      const n = (k + 1) % 3;
+      points.push(F[k], F[n], f[n], F[k], f[n], f[k]);
+      for (let m = 0; m < 6; m++) normals.push(...t.normal.toArray());
+    }
+  });
+  const geometry = new THREE.BufferGeometry().setFromPoints(points);
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+    color: COLORS.coreFilling, roughness: 1, side: THREE.DoubleSide,
+  }));
+})();
+
 function setShape(mode) {
   display.mode = mode;
-  frameLines.visible = mode === 'filling';
+  frameLines.visible = frameBands.visible = mode === 'filling';
   coreMaterial.color.setHex(mode === 'filling' ? COLORS.coreFilling : COLORS.core);
   shapes[mode].forEach((verts, i) => verts.forEach((v, k) => v.toArray(positions, i * 9 + k * 3)));
   geometry.attributes.position.needsUpdate = true;
@@ -156,6 +175,7 @@ sphere.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
   vertexColors: true, flatShading: true, roughness: 0.78, metalness: 0,
 })));
 sphere.add(new THREE.Mesh(new THREE.SphereGeometry(0.94, 48, 32), coreMaterial));
+sphere.add(frameBands);
 sphere.add(frameLines);
 
 // Centre and "up" of each group (icosahedron face), for the group view.

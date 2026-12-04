@@ -103,13 +103,32 @@ const fillingMaterials = {
   1: new THREE.MeshStandardMaterial({ color: COLORS.large, roughness: 0.78, metalness: 0, side: THREE.DoubleSide }),
   2: new THREE.MeshStandardMaterial({ color: COLORS.small, roughness: 0.78, metalness: 0, side: THREE.DoubleSide }),
 };
+// The frame: a white band between the panel edge and the filling, so the
+// sphere reads closed (also at its outline). Fades out as the sphere unfolds:
+// the net shows the fillings only, like the drawing.
+const frameMaterial = new THREE.MeshStandardMaterial({
+  color: COLORS.core, roughness: 1, metalness: 0, side: THREE.DoubleSide, transparent: true,
+});
+
+function flatGeometry(points, normal) {
+  const geometry = new THREE.BufferGeometry().setFromPoints(points);
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(
+    points.flatMap(() => normal.toArray()), 3));
+  return geometry;
+}
+
+const frameBands = [];
 const nodes = tiles.map((t, i) => {
   const node = new THREE.Group();
   node.matrixAutoUpdate = false;
-  const geometry = new THREE.BufferGeometry().setFromPoints(fillings[i]);
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(
-    [t.normal, t.normal, t.normal].flatMap((n) => n.toArray()), 3));
-  node.add(new THREE.Mesh(geometry, fillingMaterials[t.type]));
+  node.add(new THREE.Mesh(flatGeometry(fillings[i], t.normal), fillingMaterials[t.type]));
+  const F = t.vertices, f = fillings[i];
+  const band = new THREE.Mesh(flatGeometry([0, 1, 2].flatMap((k) => {
+    const n = (k + 1) % 3;
+    return [F[k], F[n], f[n], F[k], f[n], f[k]];
+  }), t.normal), frameMaterial);
+  frameBands.push(band);
+  node.add(band);
   sphere.add(node);
   return node;
 });
@@ -270,6 +289,8 @@ function applyFold() {
   core.visible = coreOpacity > 0;
   frameLines.material.opacity = 1 - clamp01(u / 0.12);
   frameLines.visible = frameLines.material.opacity > 0;
+  frameMaterial.opacity = 1 - clamp01(u / 0.2);
+  for (const band of frameBands) band.visible = frameMaterial.opacity > 0;
 
   camera.position.set(
     view.pan.x * u,
