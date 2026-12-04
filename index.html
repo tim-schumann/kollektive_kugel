@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kollektive Kugel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 1 9.5 9h-9z' fill='%236132d2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap" rel="stylesheet">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+  <style>
+    :root {
+      --violet: #6132d2;     /* buttons */
+      --magenta: #9540b8;    /* errors */
+      --paper: #eeedf5;
+      --field: #f9f8fd;
+      --line: #cfcbe6;
+      --ink: #1f1b3a;
+      --muted: #625d7e;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid;
+      grid-template-rows: auto auto minmax(18rem, 1fr) auto;
+      min-height: 100%;
+      padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Titillium Web', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    header {
+      padding: 1.75rem 1.25rem 0;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      text-wrap: balance;
+      font-weight: 700;
+      letter-spacing: 0.005em;
+    }
+    header p {
+      margin: 0.4rem auto 0;
+      color: var(--muted);
+      max-width: 34rem;
+      text-wrap: balance;
+    }
+
+    .toggles {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 1rem 1rem 0;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      padding: 0.35rem 0.85rem;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--field);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .toggle::before {                      /* switch indicator */
+      content: '';
+      width: 0.6em;
+      height: 0.6em;
+      border-radius: 50%;
+      border: 1.5px solid var(--muted);
+    }
+    .toggle:hover { border-color: var(--violet); }
+    .toggle[aria-pressed="true"] {
+      color: #fff;
+      background: var(--violet);
+      border-color: var(--violet);
+    }
+    .toggle[aria-pressed="true"]::before { background: #fff; border-color: #fff; }
+    .toggle[aria-pressed="true"]:hover { background: #4f24bd; border-color: #4f24bd; }
+
+    .segmented { display: inline-flex; }     /* Kugel | Abwicklung: one of the two is on */
+    .segmented .toggle:first-child { border-radius: 999px 0 0 999px; }
+    .segmented .toggle:last-child { border-radius: 0 999px 999px 0; margin-left: -1.5px; }
+    .segmented .toggle[aria-pressed="true"] { position: relative; z-index: 1; }
+
+    #stage {
+      position: relative;
+      min-height: 0;
+    }
+    #stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stage canvas:active { cursor: grabbing; }
+
+    /* Short notices over the sphere, e.g. after "Panels laden" */
+    #toast {
+      position: absolute;
+      left: 50%;
+      bottom: 1rem;
+      z-index: 1;
+      max-width: calc(100% - 2rem);
+      margin: 0;
+      padding: 0.45rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(31, 27, 58, 0.88);
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(31, 27, 58, 0.18);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, 0.4rem);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    #toast[data-tone="error"] { background: var(--magenta); }
+
+    .bottom {
+      display: grid;
+      justify-items: center;
+      gap: 1rem;
+      padding: 0.75rem 1.25rem 2rem;
+      text-align: center;
+    }
+
+    /* Greyed: the way into the editable version, not the main action here */
+    a.edit {
+      padding: 0.45rem 1.6rem;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #e2e0ec;
+      border: 1.5px solid var(--line);
+      border-radius: 6px;
+      text-decoration: none;
+    }
+    a.edit:hover { color: var(--ink); border-color: var(--muted); }
+    a.edit:focus-visible, .toggle:focus-visible {
+      outline: 3px solid #2c17e6;
+      outline-offset: 3px;
+    }
+
+    footer {
+      margin: 0;
+      max-width: 44rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      text-wrap: balance;
+    }
+
+    @media (max-width: 30rem) {
+      header { padding: 1.25rem 1.1rem 0; }
+      h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">Kollektive Kugel</h1>
+    <p id="subtitle"></p>
+  </header>
+
+  <div class="toggles" role="group" aria-label="Anzeige">
+    <button id="toggle-labels" class="toggle" type="button" aria-pressed="false">Beschriftung</button>
+    <button id="toggle-edges" class="toggle" type="button" aria-pressed="false">Kantenlängen (mm)</button>
+    <button id="toggle-panels" class="toggle" type="button" aria-pressed="false">Panels laden</button>
+    <div class="segmented" role="group" aria-label="Ansicht">
+      <button id="show-sphere" class="toggle" type="button" aria-pressed="true">Kugel</button>
+      <button id="show-net" class="toggle" type="button" aria-pressed="false">Abwicklung</button>
+    </div>
+  </div>
+
+  <div id="stage">
+    <p id="toast" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="bottom">
+    <a class="edit" href="edit/">Edit</a>
+    <footer id="footer"></footer>
+  </div>
+
+  <script type="module" src="./viewer.js"></script>
+</body>
+</html>

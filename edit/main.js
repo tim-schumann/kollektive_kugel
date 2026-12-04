@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { buildTiles } from './geodesic.js';
-import { SUPABASE_URL, SUPABASE_KEY, PAGE_TITLE, PAGE_SUBTITLE, PAGE_FOOTER } from './config.js';
+import { buildTiles } from '../geodesic.js';
+import { SUPABASE_URL, SUPABASE_KEY, PAGE_TITLE, PAGE_SUBTITLE, PAGE_FOOTER } from '../config.js';
 
 // ---------------------------------------------------------------------------
 // Settings
