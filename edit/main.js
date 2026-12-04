@@ -161,9 +161,24 @@ const frameBands = (() => {
   }));
 })();
 
+// Outline of every filling in the filling view, like the frame lines; just
+// above the designs, below the labels.
+const fillingLines = (() => {
+  const points = [];
+  tiles.forEach((t, i) => {
+    const lift = t.normal.clone().multiplyScalar(0.003);
+    const f = shapes.filling[i].map((v) => v.clone().add(lift));
+    for (let k = 0; k < 3; k++) points.push(f[k], f[(k + 1) % 3]);
+  });
+  return new THREE.LineSegments(
+    new THREE.BufferGeometry().setFromPoints(points),
+    frameLines.material,
+  );
+})();
+
 function setShape(mode) {
   display.mode = mode;
-  frameLines.visible = frameBands.visible = mode === 'filling';
+  frameLines.visible = frameBands.visible = fillingLines.visible = mode === 'filling';
   coreMaterial.color.setHex(mode === 'filling' ? COLORS.coreFilling : COLORS.core);
   shapes[mode].forEach((verts, i) => verts.forEach((v, k) => v.toArray(positions, i * 9 + k * 3)));
   geometry.attributes.position.needsUpdate = true;
@@ -177,6 +192,7 @@ sphere.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
 sphere.add(new THREE.Mesh(new THREE.SphereGeometry(0.94, 48, 32), coreMaterial));
 sphere.add(frameBands);
 sphere.add(frameLines);
+sphere.add(fillingLines);
 
 // Centre and "up" of each group (icosahedron face), for the group view.
 const groups = new Map();

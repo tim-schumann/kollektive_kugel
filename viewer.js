@@ -117,11 +117,18 @@ function flatGeometry(points, normal) {
   return geometry;
 }
 
+// Outline of every filling, like the frame lines; just above the designs,
+// below the labels. Stays in the net.
+const fillingLineMaterial = new THREE.LineBasicMaterial({ color: COLORS.frameLine });
+
 const frameBands = [];
 const nodes = tiles.map((t, i) => {
   const node = new THREE.Group();
   node.matrixAutoUpdate = false;
   node.add(new THREE.Mesh(flatGeometry(fillings[i], t.normal), fillingMaterials[t.type]));
+  const lift = t.normal.clone().multiplyScalar(0.003);
+  const outline = fillings[i].map((v) => v.clone().add(lift));
+  node.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(outline), fillingLineMaterial));
   const F = t.vertices, f = fillings[i];
   const band = new THREE.Mesh(flatGeometry([0, 1, 2].flatMap((k) => {
     const n = (k + 1) % 3;
